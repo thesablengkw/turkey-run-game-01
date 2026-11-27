@@ -135,18 +135,27 @@ export function buildWorld(THREE, scene, seed) {
     m.makeScale(s, s, s); m.setPosition(x, 0.65 * s, z);
   });
   const foliageMat = new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true });
-  world.treeCrowns = scatter(new THREE.IcosahedronGeometry(1.05, 0), foliageMat, 44, (m, i) => {
+  // Forked limbs: two angled branches per trunk, entering the canopy.
+  world.treeLimbs = scatter(new THREE.CylinderGeometry(0.045, 0.075, 1.15, 5), mat(THREE, 0x5d3a1e, 0.95), 88, (m, i) => {
+    const t = treeSpots[Math.floor(i / 2)]; const dir = i % 2 ? 1 : -1;
+    m.makeRotationZ(dir * 0.55); m.scale(new THREE.Vector3(t.s, t.s, t.s));
+    m.setPosition(t.x + dir * 0.3 * t.s, 1.62 * t.s, t.z);
+  });
+  // Canopy = five comparable clusters with irregular offsets and overhang —
+  // no single dominant blob, so the silhouette reads as a foliage mass.
+  const CLUSTERS = [
+    { dx: -0.52, dy: 2.02, s: 1.0, colors: [0xe07b24, 0xa52a12, 0xd8a022, 0x6f8f2f] },
+    { dx: 0.54, dy: 2.18, s: 1.08, colors: [0xc9520c, 0xf07d18, 0xa52a12, 0xd8a022] },
+    { dx: 0.02, dy: 2.58, s: 0.94, colors: [0xf2c12e, 0xe07b24, 0xc96a1a, 0x9aa52e] },
+    { dx: -0.2, dy: 1.74, s: 0.9, colors: [0x8a3c0e, 0xc9520c, 0x5d7a24, 0xb85c14] },
+    { dx: 0.68, dy: 1.8, s: 0.86, colors: [0xd8a022, 0xa52a12, 0xe07b24, 0x6f8f2f] },
+  ];
+  world.treeClusters = CLUSTERS.map((cl, ci) => scatter(new THREE.IcosahedronGeometry(0.62, 0), foliageMat, 44, (m, i) => {
     const t = treeSpots[i];
-    m.makeRotationY(i * 1.93); m.scale(new THREE.Vector3(t.s * 1.12, t.s * 1.02, t.s)); m.setPosition(t.x, (1.3 + 0.95) * t.s, t.z);
-  }, [0xe07b24, 0xa52a12, 0xd8a022, 0x6f8f2f, 0xc9520c, 0xb85c14]);
-  world.treeTops = scatter(new THREE.IcosahedronGeometry(0.62, 0), foliageMat, 44, (m, i) => {
-    const t = treeSpots[i];
-    m.makeRotationY(i * 2.71 + 1); m.scale(new THREE.Vector3(t.s, t.s * 0.92, t.s)); m.setPosition(t.x + 0.34 * t.s, (1.3 + 1.8) * t.s, t.z);
-  }, [0xf2c12e, 0xf07d18, 0xd8a022, 0xe0b93a]);
-  world.treeSides = scatter(new THREE.IcosahedronGeometry(0.55, 0), foliageMat, 44, (m, i) => {
-    const t = treeSpots[i]; const dir = i % 2 ? 1 : -1;
-    m.makeRotationY(i * 1.37 + 2); m.scale(new THREE.Vector3(t.s * 1.05, t.s * 0.85, t.s)); m.setPosition(t.x + dir * 0.82 * t.s, (1.3 + 0.5) * t.s, t.z + 0.15);
-  }, [0x8a3c0e, 0x5d7a24, 0xa52a12, 0xc96a1a]);
+    m.makeRotationY(i * (1.31 + ci * 0.7) + ci * 2.1);
+    m.scale(new THREE.Vector3(t.s * cl.s, t.s * cl.s * 0.92, t.s * cl.s));
+    m.setPosition(t.x + cl.dx * t.s, cl.dy * t.s, t.z + ((i + ci) % 3 - 1) * 0.12);
+  }, cl.colors));
   // Corn is composed, not coned: stalk + golden cob + two green leaves per plant.
   const cornSpots = [];
   world.cornStalks = scatter(new THREE.CylinderGeometry(0.035, 0.05, 1.6, 5), mat(THREE, 0x7a9a2e, 0.95), 60, (m, i) => {
