@@ -34,7 +34,6 @@ export function syncHud(sim) {
     for (let i = 0; i < 2; i++) {
       const sp = document.createElement("span");
       sp.className = "feather" + (i < lives ? "" : " lost");
-      sp.textContent = "F";
       featherEl.appendChild(sp);
     }
     if (sim.shield) { const sp = document.createElement("span"); sp.className = "feather shield"; sp.textContent = "S"; featherEl.appendChild(sp); }
@@ -55,9 +54,12 @@ export function syncHud(sim) {
 export function showTitle() {
   const t = el("title-screen"); if (t) t.style.display = "flex";
   const e = el("end-screen"); if (e) e.style.display = "none";
+  document.body.classList.add("on-title");
   const b = el("best-line"); if (b) b.textContent = "BEST " + best.score + "  ·  " + best.distance + " m  ·  ESCAPES " + best.escapes;
+  const set = (id, v) => { const n = el(id); if (n) n.textContent = v; };
+  set("coop-score", best.score); set("coop-dist", best.distance + " m"); set("coop-esc", best.escapes);
 }
-export function hideTitle() { const t = el("title-screen"); if (t) t.style.display = "none"; }
+export function hideTitle() { const t = el("title-screen"); if (t) t.style.display = "none"; document.body.classList.remove("on-title"); }
 export function showEnd(sim) {
   recordBest(sim);
   const e = el("end-screen"); if (!e) return;

@@ -45,8 +45,10 @@ export function buildFarmer(THREE, opts) {
   const knife = new THREE.Group(); knife.position.set(0, -0.78, 0); armR.add(knife); parts.knife = knife;
   const handle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.07), mat(THREE, 0x4a2c14, 0.8));
   knife.add(handle);
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.62, 0.2), new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.15, metalness: 1 }));
-  blade.position.set(0, -0.42, 0.04); blade.rotation.x = 0.25; knife.add(blade);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.78, 0.24), new THREE.MeshStandardMaterial({ color: 0xf8fbff, roughness: 0.12, metalness: 1, emissive: 0x93a7bd, emissiveIntensity: 0.45 }));
+  blade.position.set(0, -0.5, 0.04); blade.rotation.x = 0.25; knife.add(blade);
+  const bladeEdge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.78, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  bladeEdge.position.set(0, -0.5, 0.17); bladeEdge.rotation.x = 0.25; knife.add(bladeEdge);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12), mat(THREE, 0xe8b088, 0.75));
   head.position.y = 2.28; grp.add(head);
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.05, 16), mat(THREE, 0xd8b25a, 0.9));

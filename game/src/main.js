@@ -20,8 +20,8 @@ const camCtrl = createCamera(THREE);
 const { shot, seed } = parseShot();
 const rng = createRng(seed);
 const world = buildWorld(THREE, scene, seed);
-const turkey = buildTurkey(THREE); turkey.position.set(0, 0, 0); scene.add(turkey);
-const farmer = buildFarmer(THREE, { withLight: false }); farmer.scale.setScalar(1.12); scene.add(farmer);
+const turkey = buildTurkey(THREE); turkey.position.set(0, 0, 0); turkey.scale.setScalar(1.12); turkey.userData.baseScale = 1.12; scene.add(turkey);
+const farmer = buildFarmer(THREE, { withLight: false }); farmer.scale.setScalar(0.98); scene.add(farmer);
 
 let sim = createSim();
 let obstacles = [];

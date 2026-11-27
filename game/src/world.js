@@ -57,10 +57,10 @@ export function buildWorld(THREE, scene, seed) {
     const field = new THREE.Mesh(new THREE.PlaneGeometry(60, 400), mat(THREE, sx < 0 ? 0x7a8a35 : 0x8a7a30, 1));
     field.rotation.x = -Math.PI / 2; field.position.set(sx * 38, -0.02, -160); scene.add(field);
   }
-  const barn = makeBuilding(THREE, 0xa02820, "PARDON FARMS", "#7a1e14"); barn.position.set(-11, 0, -28); barn.rotation.y = 0.5; scene.add(barn);
-  const kitchen = makeBuilding(THREE, 0x5a4a68, "JED'S KITCHEN", "#2c2438"); kitchen.position.set(11.5, 0, -95); kitchen.rotation.y = -0.45; scene.add(kitchen);
+  const barn = makeBuilding(THREE, 0xa02820, "PARDON FARMS", "#7a1e14"); barn.position.set(-11, 0, -28); barn.rotation.y = 0.5; scene.add(barn); world.barn = barn;
+  const kitchen = makeBuilding(THREE, 0x5a4a68, "JED'S KITCHEN", "#2c2438"); kitchen.position.set(11.5, 0, -95); kitchen.rotation.y = -0.45; scene.add(kitchen); world.kitchen = kitchen;
   const distSign = makeSign(THREE, "FREEDOM GATE 500m", "#243018", "#ffe9a8", 6.5);
-  distSign.position.set(6.5, 0, -55); distSign.rotation.y = -0.25; scene.add(distSign);
+  distSign.position.set(6.5, 0, -55); distSign.rotation.y = -0.25; scene.add(distSign); world.distSign = distSign;
   // Freedom gate arch
   const gate = new THREE.Group();
   for (const sx of [-1, 1]) {
@@ -87,14 +87,42 @@ export function buildWorld(THREE, scene, seed) {
     const side = i % 2 ? 1 : -1; const z = -Math.floor(i / 2) * 13 - 4;
     m.makeTranslation(side * 5.2, 0.5, z); dummyPos.push(z);
   });
-  world.stalks = scatter(new THREE.ConeGeometry(0.32, 1.9, 6), mat(THREE, 0xffffff, 0.95), 90, (m, i) => {
-    const side = i % 2 ? 1 : -1; m.makeTranslation(side * rng.range(6.5, 13), 0.9, rng.range(-190, 5));
-  }, [0xc9a227, 0xa87f1e, 0xe0b93a, 0x7a9a2e]);
+  // Trees: bare cones read as placeholders, so every tree is trunk + a faceted
+  // foliage blob (plus a smaller crown blob) in autumn colors.
+  const treeSpots = [];
+  world.treeTrunks = scatter(new THREE.CylinderGeometry(0.13, 0.2, 1.3, 7), mat(THREE, 0x6e4525, 0.95), 44, (m, i) => {
+    const side = i % 2 ? 1 : -1; const x = side * rng.range(7, 15); const z = rng.range(-190, 5); const s = rng.range(0.85, 1.5);
+    treeSpots.push({ x, z, s });
+    m.makeScale(s, s, s); m.setPosition(x, 0.65 * s, z);
+  });
+  const foliageMat = new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true });
+  world.treeCrowns = scatter(new THREE.IcosahedronGeometry(1.05, 0), foliageMat, 44, (m, i) => {
+    const t = treeSpots[i]; m.makeScale(t.s, t.s * 1.15, t.s); m.setPosition(t.x, (1.3 + 0.95) * t.s, t.z);
+  }, [0xe07b24, 0xc9520c, 0xd8a022, 0x9aa52e, 0xb85c14]);
+  world.treeTops = scatter(new THREE.IcosahedronGeometry(0.62, 0), foliageMat, 44, (m, i) => {
+    const t = treeSpots[i]; m.makeScale(t.s, t.s, t.s); m.setPosition(t.x + 0.3 * t.s, (1.3 + 1.85) * t.s, t.z);
+  }, [0xf07d18, 0xd8a022, 0xa87f1e, 0xe0b93a]);
+  // Corn rows stay cones — but small, low, and golden, tight to the track edge.
+  world.stalks = scatter(new THREE.ConeGeometry(0.3, 1.5, 6), mat(THREE, 0xffffff, 0.95), 60, (m, i) => {
+    const side = i % 2 ? 1 : -1; m.makeTranslation(side * rng.range(5.6, 7.2), 0.75, rng.range(-190, 5));
+  }, [0xc9a227, 0xa87f1e, 0xe0b93a]);
+  const pumpkinSpots = [];
   world.pumpkins = scatter(new THREE.SphereGeometry(0.42, 10, 8), mat(THREE, 0xffffff, 0.8), 36, (m, i) => {
-    const side = i % 2 ? 1 : -1; m.makeScale(1, 0.78, 1); m.setPosition(side * rng.range(5.8, 11), 0.32, rng.range(-180, 2));
+    const side = i % 2 ? 1 : -1; const x = side * rng.range(5.8, 11); const z = rng.range(-180, 2);
+    pumpkinSpots.push({ x, z });
+    m.makeScale(1, 0.78, 1); m.setPosition(x, 0.32, z);
   }, [0xe06a12, 0xf07d18, 0xc9520c]);
+  world.pumpkinStems = scatter(new THREE.CylinderGeometry(0.045, 0.06, 0.22, 6), mat(THREE, 0x3f6128, 0.95), 36, (m, i) => {
+    const p = pumpkinSpots[i]; m.makeTranslation(p.x, 0.68, p.z);
+  });
+  const chickenSpots = [];
   world.chickens = scatter(new THREE.SphereGeometry(0.22, 8, 6), mat(THREE, 0xffffff, 0.9), 24, (m, i) => {
-    const side = i % 2 ? 1 : -1; m.makeScale(1, 0.9, 1.25); m.setPosition(side * rng.range(5.5, 9), 0.28, rng.range(-150, 0));
+    const side = i % 2 ? 1 : -1; const x = side * rng.range(5.5, 9); const z = rng.range(-150, 0);
+    chickenSpots.push({ x, z });
+    m.makeScale(1, 0.9, 1.25); m.setPosition(x, 0.28, z);
+  }, [0xffffff, 0xf0e0c0, 0xd8c8a8]);
+  world.chickenHeads = scatter(new THREE.SphereGeometry(0.11, 8, 6), mat(THREE, 0xffffff, 0.9), 24, (m, i) => {
+    const p = chickenSpots[i]; m.makeTranslation(p.x, 0.52, p.z - 0.2);
   }, [0xffffff, 0xf0e0c0, 0xd8c8a8]);
   // String bulbs for night
   const bulbGeo = new THREE.SphereGeometry(0.07, 6, 6);
@@ -151,6 +179,10 @@ export function syncWorld(world, sim, obstacles, pickups, playerZ) {
     entry.mesh.rotation.y += 0.04;
   }
   for (let i = ci; i < world.pickupsPool.length; i++) world.pickupsPool[i].mesh.visible = false;
+  // Buildings belong to their zone: the barn must not haunt the kitchen shots.
+  if (world.barn) world.barn.position.z = sim.phase === 1 ? -28 : -175;
+  if (world.kitchen) world.kitchen.position.z = sim.phase === 3 ? -34 : sim.phase === 2 ? -120 : -175;
+  if (world.distSign) world.distSign.position.z = sim.phase === 2 ? -55 : -175;
   if (world.ground) world.ground.position.z = playerZ - 160 + (sim.distance % 6.4);
   if (world.gate) {
     const gateRel = 2400 - sim.distance;

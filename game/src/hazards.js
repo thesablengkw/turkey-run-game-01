@@ -12,21 +12,59 @@ export function glowSprite(THREE, color, scale) {
   spr.scale.setScalar(scale || 2.4);
   return spr;
 }
+function ovenSignTexture(THREE) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = "#571f08"; g.fillRect(0, 0, 256, 64);
+  g.strokeStyle = "#ffb03a"; g.lineWidth = 4; g.strokeRect(4, 4, 248, 56);
+  g.fillStyle = "#ffd9a0"; g.font = "bold 34px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("HOT OVEN", 128, 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 export function buildOven(THREE) {
   const grp = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 1.1), mat(THREE, 0x2c2f36, 0.35, 0.8));
-  body.position.y = 0.85; body.castShadow = true; grp.add(body);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.1, 0.08), mat(THREE, 0x111318, 0.4, 0.7));
-  frame.position.set(0, 0.82, 0.57); grp.add(frame);
-  const inner = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.9), new THREE.MeshStandardMaterial({ color: 0xff5a08, emissive: 0xff4400, emissiveIntensity: 2.6 }));
-  inner.position.set(0, 0.82, 0.62); grp.add(inner);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.12, 1.15), mat(THREE, 0x454a55, 0.3, 0.85));
-  top.position.y = 1.76; grp.add(top);
+  const steel = mat(THREE, 0x484f5b, 0.35, 0.8);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 1.1), steel);
+  body.position.y = 0.95; body.castShadow = true; grp.add(body);
+  // Legs — an oven stands on feet, a box floats.
+  for (const lx of [-0.78, 0.78]) for (const lz of [-0.42, 0.42]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 8), mat(THREE, 0x22252b, 0.4, 0.7));
+    leg.position.set(lx, 0.11, lz); grp.add(leg);
+  }
+  // Chimney stack + cap on top.
+  const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.85, 10), mat(THREE, 0x33373f, 0.4, 0.75));
+  chimney.position.set(0.55, 2.2, -0.15); grp.add(chimney);
+  const chimneyCap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.22, 10), mat(THREE, 0x22252b, 0.45, 0.7));
+  chimneyCap.position.set(0.55, 2.72, -0.15); grp.add(chimneyCap);
+  // Protruding door with a lighter steel frame, a glowing window, and visible flames inside.
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.15, 0.1), mat(THREE, 0x5d646f, 0.3, 0.85));
+  door.position.set(0, 0.92, 0.58); grp.add(door);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.9, 0.06), mat(THREE, 0x14161a, 0.4, 0.7));
+  frame.position.set(0, 0.92, 0.64); grp.add(frame);
+  const inner = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.74), new THREE.MeshStandardMaterial({ color: 0xff5a08, emissive: 0xff4400, emissiveIntensity: 2.6 }));
+  inner.position.set(0, 0.92, 0.68); grp.add(inner);
+  for (const fx of [-0.28, 0.05, 0.34]) {
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5, 7), new THREE.MeshStandardMaterial({ color: 0xffc22e, emissive: 0xff8c00, emissiveIntensity: 2.4 }));
+    flame.position.set(fx, 0.82, 0.7); grp.add(flame);
+  }
+  // Chrome handle bar across the door.
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.3, 8), new THREE.MeshStandardMaterial({ color: 0xdfe6ee, roughness: 0.2, metalness: 1 }));
+  handle.rotation.z = Math.PI / 2; handle.position.set(0, 1.42, 0.72); grp.add(handle);
+  for (const hx of [-0.6, 0.6]) {
+    const mount = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.14), mat(THREE, 0x22252b, 0.4, 0.7));
+    mount.position.set(hx, 1.42, 0.65); grp.add(mount);
+  }
+  // "HOT OVEN" nameplate above the door so the hazard names itself in screenshots.
+  const signTex = ovenSignTexture(THREE);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.35, roughness: 0.7 }));
+  sign.position.set(0, 1.62, 0.57); grp.add(sign);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.12, 1.15), mat(THREE, 0x565d68, 0.3, 0.85));
+  top.position.y = 1.86; grp.add(top);
   for (let i = 0; i < 2; i++) {
     const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 14), new THREE.MeshStandardMaterial({ color: 0x331a08, emissive: 0xff3300, emissiveIntensity: 0.9 }));
-    burner.position.set(-0.45 + i * 0.9, 1.84, 0); grp.add(burner);
+    burner.position.set(-0.45 + i * 0.9, 1.94, 0.1); grp.add(burner);
   }
-  const glow = glowSprite(THREE, 0xff7a22, 3.2); glow.position.set(0, 0.9, 0.9); grp.add(glow);
+  const glow = glowSprite(THREE, 0xff7a22, 3.2); glow.position.set(0, 0.95, 0.95); grp.add(glow);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: 0xff6a12, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 0.9); grp.add(pool);
   return grp;

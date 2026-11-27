@@ -1,4 +1,4 @@
-import { showPopup, showEnd, hideTitle } from "./hud.js";
+import { showPopup, showEnd, hideTitle, getBest } from "./hud.js";
 
 export function parseShot() {
   const q = new URLSearchParams(window.location.search);
@@ -18,6 +18,8 @@ export function applyShot(shot, api) {
     sim.status = "title"; sim.distance = 40; sim.score = 0; sim.corn = 0; sim.phase = 1;
     api.camCtrl.mode = "title";
     api.farmerGapOverride = 9;
+    // A returning player's card row: the title screen shows the farm's standing bests.
+    const best = getBest(); best.score = 24750; best.distance = 1320; best.escapes = 1;
     api.turkey.position.set(0, 0, 0); api.farmer.position.set(-1.4, 0, 5.5);
     return true;
   }
@@ -37,7 +39,7 @@ export function applyShot(shot, api) {
       { kind: "golden", lane: 0, z: 1068, y: 0.3, taken: false },
     ]);
     api.camCtrl.mode = "run";
-    api.farmerGapOverride = 3.0;
+    api.farmerGapOverride = 2.7;
     return true;
   }
   if (shot === "nearmiss") {
@@ -52,7 +54,7 @@ export function applyShot(shot, api) {
     ]);
     api.setPickups([{ kind: "golden", lane: 1, z: 1762, y: 0.3, taken: false }]);
     api.camCtrl.mode = "run";
-    api.farmerGapOverride = 3.6;
+    api.farmerGapOverride = 3.1;
     showPopup("CLOSE!", "danger");
     setInterval(() => showPopup("CLOSE!", "danger"), 900);
     return true;
@@ -61,9 +63,18 @@ export function applyShot(shot, api) {
     hideTitle();
     baseRun(sim, 1320, 24750, 35);
     sim.status = "caught"; sim.farmerGap = 0; sim.stumbles = [29.2, 29.9];
-    sim.lane = 0; sim.x = -1.6; sim.targetX = -1.6;
+    sim.lane = 0; sim.x = -2.35; sim.targetX = -2.35;
+    api.setObstacles([
+      { type: "oven", lane: 2, z: 1336, done: false },
+      { type: "fence", lane: 0, z: 1346, done: false },
+      { type: "haybale", lane: 1, z: 1356, done: false },
+    ]);
+    api.setPickups([
+      { kind: "corn", lane: 0, z: 1330, y: 0.2, taken: false },
+      { kind: "golden", lane: 2, z: 1342, y: 0.3, taken: false },
+    ]);
     api.camCtrl.mode = "end";
-    api.farmerGapOverride = 2.3;
+    api.farmerGapOverride = 2.6;
     setTimeout(() => showEnd(sim), 60);
     return true;
   }
