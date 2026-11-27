@@ -18,19 +18,37 @@ function groundTexture(THREE) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 256;
   const g = c.getContext("2d");
   g.fillStyle = "#8a6f42"; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = "rgba(255,240,200,.14)";
-  for (let i = 0; i < 60; i++) g.fillRect(Math.random() * 250, Math.random() * 250, 18, 3);
-  g.fillStyle = "rgba(70,50,20,.25)"; g.fillRect(0, 0, 10, 256); g.fillRect(246, 0, 10, 256);
+  g.fillStyle = "rgba(60,40,16,.35)";
+  for (let i = 0; i < 26; i++) g.fillRect(Math.random() * 230, Math.random() * 250, 22 + Math.random() * 26, 5 + Math.random() * 7);
+  g.fillStyle = "rgba(255,240,200,.22)";
+  for (let i = 0; i < 70; i++) g.fillRect(Math.random() * 250, Math.random() * 250, 18, 3);
+  g.fillStyle = "rgba(230,220,200,.5)";
+  for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(Math.random() * 250, Math.random() * 250, 1.6, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "rgba(70,50,20,.4)"; g.fillRect(0, 0, 10, 256); g.fillRect(246, 0, 10, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 40); return t;
+}
+function fieldTexture(THREE) {
+  // Mowed stripes + speckle — a field with a pattern stops reading as a flat plane.
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#cfc4a8"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "rgba(90,70,30,.28)";
+  for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 32, 256);
+  g.fillStyle = "rgba(70,55,20,.3)";
+  for (let i = 0; i < 500; i++) g.fillRect(Math.random() * 254, Math.random() * 254, 2.4, 2.4);
+  g.fillStyle = "rgba(255,246,215,.35)";
+  for (let i = 0; i < 260; i++) g.fillRect(Math.random() * 254, Math.random() * 254, 2, 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 40); return t;
 }
 function pumpkinTexture(THREE) {
   // Vertical ribs — a ribbed pumpkin stops reading as an orange ball.
   const c = document.createElement("canvas"); c.width = 128; c.height = 64;
   const g = c.getContext("2d");
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 64);
-  g.fillStyle = "rgba(120,50,0,.38)";
-  for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 4, 64);
+  g.fillStyle = "rgba(96,36,0,.6)";
+  for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 5, 64);
   g.fillStyle = "rgba(255,220,170,.25)";
   for (let x = 8; x < 128; x += 16) g.fillRect(x, 0, 3, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -64,8 +82,9 @@ export function buildWorld(THREE, scene, seed) {
   const world = { pools: {}, pickupsPool: [], signs: [], bulbs: [] };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 400), new THREE.MeshStandardMaterial({ map: groundTexture(THREE), roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.z = -160; ground.receiveShadow = true; scene.add(ground); world.ground = ground;
+  const fieldTex = fieldTexture(THREE);
   for (const sx of [-1, 1]) {
-    const field = new THREE.Mesh(new THREE.PlaneGeometry(60, 400), mat(THREE, sx < 0 ? 0x7a8a35 : 0x8a7a30, 1));
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(60, 400), new THREE.MeshStandardMaterial({ map: fieldTex, color: sx < 0 ? 0x8a9a48 : 0xa88a58, roughness: 1 }));
     field.rotation.x = -Math.PI / 2; field.position.set(sx * 38, -0.02, -160); scene.add(field);
   }
   // Distant hill ring on the horizon — the world must not end in a flat line.
@@ -117,15 +136,17 @@ export function buildWorld(THREE, scene, seed) {
   });
   const foliageMat = new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true });
   world.treeCrowns = scatter(new THREE.IcosahedronGeometry(1.05, 0), foliageMat, 44, (m, i) => {
-    const t = treeSpots[i]; m.makeScale(t.s, t.s * 1.15, t.s); m.setPosition(t.x, (1.3 + 0.95) * t.s, t.z);
-  }, [0xe07b24, 0xc9520c, 0xd8a022, 0x9aa52e, 0xb85c14]);
+    const t = treeSpots[i];
+    m.makeRotationY(i * 1.93); m.scale(new THREE.Vector3(t.s * 1.12, t.s * 1.02, t.s)); m.setPosition(t.x, (1.3 + 0.95) * t.s, t.z);
+  }, [0xe07b24, 0xa52a12, 0xd8a022, 0x6f8f2f, 0xc9520c, 0xb85c14]);
   world.treeTops = scatter(new THREE.IcosahedronGeometry(0.62, 0), foliageMat, 44, (m, i) => {
-    const t = treeSpots[i]; m.makeScale(t.s, t.s, t.s); m.setPosition(t.x + 0.3 * t.s, (1.3 + 1.85) * t.s, t.z);
-  }, [0xf07d18, 0xd8a022, 0xa87f1e, 0xe0b93a]);
+    const t = treeSpots[i];
+    m.makeRotationY(i * 2.71 + 1); m.scale(new THREE.Vector3(t.s, t.s * 0.92, t.s)); m.setPosition(t.x + 0.34 * t.s, (1.3 + 1.8) * t.s, t.z);
+  }, [0xf2c12e, 0xf07d18, 0xd8a022, 0xe0b93a]);
   world.treeSides = scatter(new THREE.IcosahedronGeometry(0.55, 0), foliageMat, 44, (m, i) => {
     const t = treeSpots[i]; const dir = i % 2 ? 1 : -1;
-    m.makeScale(t.s, t.s * 0.9, t.s); m.setPosition(t.x + dir * 0.78 * t.s, (1.3 + 0.55) * t.s, t.z + 0.15);
-  }, [0xc9520c, 0xe07b24, 0x9aa52e, 0xd8a022]);
+    m.makeRotationY(i * 1.37 + 2); m.scale(new THREE.Vector3(t.s * 1.05, t.s * 0.85, t.s)); m.setPosition(t.x + dir * 0.82 * t.s, (1.3 + 0.5) * t.s, t.z + 0.15);
+  }, [0x8a3c0e, 0x5d7a24, 0xa52a12, 0xc96a1a]);
   // Corn is composed, not coned: stalk + golden cob + two green leaves per plant.
   const cornSpots = [];
   world.cornStalks = scatter(new THREE.CylinderGeometry(0.035, 0.05, 1.6, 5), mat(THREE, 0x7a9a2e, 0.95), 60, (m, i) => {
@@ -143,13 +164,13 @@ export function buildWorld(THREE, scene, seed) {
   world.stalks = world.cornStalks;
   const pumpkinSpots = [];
   const pumpkinMat = new THREE.MeshStandardMaterial({ map: pumpkinTexture(THREE), roughness: 0.8 });
-  world.pumpkins = scatter(new THREE.SphereGeometry(0.42, 12, 9), pumpkinMat, 36, (m, i) => {
-    const side = i % 2 ? 1 : -1; const x = side * rng.range(5.8, 11); const z = rng.range(-180, 2);
+  world.pumpkins = scatter(new THREE.SphereGeometry(0.42, 14, 10), pumpkinMat, 36, (m, i) => {
+    const side = i % 2 ? 1 : -1; const x = side * rng.range(5.4, 10.5); const z = rng.range(-180, 2);
     pumpkinSpots.push({ x, z });
-    m.makeScale(1, 0.78, 1); m.setPosition(x, 0.32, z);
-  }, [0xe06a12, 0xf07d18, 0xc9520c]);
-  world.pumpkinStems = scatter(new THREE.CylinderGeometry(0.045, 0.06, 0.22, 6), mat(THREE, 0x3f6128, 0.95), 36, (m, i) => {
-    const p = pumpkinSpots[i]; m.makeTranslation(p.x, 0.68, p.z);
+    m.makeScale(1.32, 0.88, 1.32); m.setPosition(x, 0.36, z);
+  }, [0xe06a12, 0xf07d18, 0xd8620c]);
+  world.pumpkinStems = scatter(new THREE.CylinderGeometry(0.055, 0.075, 0.3, 6), mat(THREE, 0x3f6128, 0.95), 36, (m, i) => {
+    const p = pumpkinSpots[i]; m.makeTranslation(p.x, 0.8, p.z);
   });
   const chickenSpots = [];
   world.chickens = scatter(new THREE.SphereGeometry(0.22, 8, 6), mat(THREE, 0xffffff, 0.9), 24, (m, i) => {
