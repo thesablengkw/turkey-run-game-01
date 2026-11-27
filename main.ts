@@ -25,7 +25,12 @@ const caps = {
 
 const result = buildDossier(outDir, caps);
 const dossierPath = path.join(outDir, "dossier.json");
+// buildDossier returns the dossier bytes (Uint8Array) — write them raw.
+// JSON-stringifying the byte array would inflate it ~12x and break the
+// gate's byte-for-byte dossier match.
 if (typeof result === "string") {
+  fs.writeFileSync(dossierPath, result);
+} else if (result instanceof Uint8Array) {
   fs.writeFileSync(dossierPath, result);
 } else if (result !== undefined && result !== null) {
   fs.writeFileSync(dossierPath, JSON.stringify(result));
