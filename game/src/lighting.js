@@ -60,15 +60,15 @@ export function createLighting(THREE, scene) {
     scene.add(cl); clouds.push(cl);
   }
   const rig = { hemi, sun, rim, ovenLight, heroLight, skyMat, sunSprite, cloudMat, phase: 1, blend: 1 };
-  scene.fog = new THREE.Fog(PHASES[0].fog, 28, 85);
+  scene.fog = new THREE.Fog(PHASES[0].fog, 30, 145);
   scene.background = new THREE.Color(PHASES[0].sky);
   return rig;
 }
 const RIGS = [
   null,
-  { sky: 0x8ec9ee, fog: 0xa8d0e8, hemi: 0.95, hemiSky: 0xbfe3ff, sun: 2.5, sunColor: 0xffe0b0, sunY: 12, rim: 0.25, oven: 0, hero: 7, top: 0x3f8fd2, horizon: 0xcfe8f5, disc: 0xffdf9a, discPos: [28, 30, -165], discScale: 26, cloud: 0.75 },
-  { sky: 0xcc6a3a, fog: 0xb07048, hemi: 0.62, hemiSky: 0xffb080, sun: 2.0, sunColor: 0xff8c3a, sunY: 4.5, rim: 1.35, oven: 5, hero: 8, top: 0x4a3260, horizon: 0xff9a4a, disc: 0xff9a3a, discPos: [10, 9, -168], discScale: 34, cloud: 0.45 },
-  { sky: 0x1c2340, fog: 0x2c2a4a, hemi: 0.52, hemiSky: 0x7183c4, sun: 0.6, sunColor: 0x8aa0ff, sunY: 9, rim: 0.9, oven: 20, hero: 17, top: 0x0a0e24, horizon: 0x33305e, disc: 0xdfe8ff, discPos: [-34, 38, -165], discScale: 13, cloud: 0.12 },
+  { sky: 0x8ec9ee, fog: 0xa8d0e8, hemi: 0.95, hemiSky: 0xbfe3ff, sun: 2.5, sunColor: 0xffe0b0, sunY: 12, rim: 0.25, oven: 0, hero: 7, top: 0x3f8fd2, horizon: 0xcfe8f5, disc: 0xffdf9a, discPos: [28, 30, -165], discScale: 26, cloud: 0.75, cloudTint: 0xffffff },
+  { sky: 0xcc6a3a, fog: 0xb07048, hemi: 0.62, hemiSky: 0xffb080, sun: 2.0, sunColor: 0xff8c3a, sunY: 4.5, rim: 1.35, oven: 5, hero: 8, top: 0x4a3260, horizon: 0xff9a4a, disc: 0xff9a3a, discPos: [10, 9, -168], discScale: 34, cloud: 0.45, cloudTint: 0xffc9a0 },
+  { sky: 0x1c2340, fog: 0x2c2a4a, hemi: 0.52, hemiSky: 0x7183c4, sun: 0.6, sunColor: 0x8aa0ff, sunY: 9, rim: 0.9, oven: 20, hero: 17, top: 0x0a0e24, horizon: 0x33305e, disc: 0xdfe8ff, discPos: [-34, 38, -165], discScale: 13, cloud: 0.12, cloudTint: 0x555a78 },
 ];
 export function updateLighting(THREE, scene, rig, phase, dt, focusPos, ovenPos) {
   const target = RIGS[phase] || RIGS[1];
@@ -100,7 +100,7 @@ export function updateLighting(THREE, scene, rig, phase, dt, focusPos, ovenPos) 
     const s = rig.sunSprite.scale.x + (target.discScale - rig.sunSprite.scale.x) * k;
     rig.sunSprite.scale.set(s, s, 1);
   }
-  if (rig.cloudMat) rig.cloudMat.opacity += (target.cloud - rig.cloudMat.opacity) * k;
+  if (rig.cloudMat) { rig.cloudMat.opacity += (target.cloud - rig.cloudMat.opacity) * k; lerpC(rig.cloudMat.color, target.cloudTint); }
   if (focusPos) {
     rig.sun.position.x = focusPos.x + 6; rig.sun.position.z = focusPos.z - 6;
     rig.sun.target.position.copy(focusPos);

@@ -28,16 +28,32 @@ export function buildOven(THREE) {
   body.position.y = 0.95; body.castShadow = true; grp.add(body);
   // Legs — an oven stands on feet, a box floats.
   for (const lx of [-0.78, 0.78]) for (const lz of [-0.42, 0.42]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.22, 8), mat(THREE, 0x22252b, 0.4, 0.7));
-    leg.position.set(lx, 0.11, lz); grp.add(leg);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.36, 8), mat(THREE, 0x22252b, 0.4, 0.7));
+    leg.position.set(lx, 0.18, lz); grp.add(leg);
   }
+  // Side vent pipes + a kettle on top — kitchen props, not box dressing.
+  for (const vx of [-1.02, 1.02]) {
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 8), mat(THREE, 0x39404a, 0.4, 0.75));
+    vent.position.set(vx, 1.25, -0.1); grp.add(vent);
+    const ventCap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 8), mat(THREE, 0x22252b, 0.45, 0.7));
+    ventCap.position.set(vx, 1.72, -0.1); grp.add(ventCap);
+  }
+  const kettle = new THREE.Group(); kettle.position.set(-0.5, 1.98, 0.05); grp.add(kettle);
+  const kettleBody = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 9), mat(THREE, 0x2e3238, 0.3, 0.85));
+  kettleBody.scale.y = 0.82; kettle.add(kettleBody);
+  const spout = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 7), mat(THREE, 0x2e3238, 0.3, 0.85));
+  spout.position.set(0.2, 0.08, 0); spout.rotation.z = -0.8; kettle.add(spout);
+  const kettleHandle = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 6, 12, Math.PI), mat(THREE, 0x191c20, 0.4, 0.7));
+  kettleHandle.position.y = 0.14; kettle.add(kettleHandle);
   // Chimney stack + cap on top.
   const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.85, 10), mat(THREE, 0x33373f, 0.4, 0.75));
   chimney.position.set(0.55, 2.2, -0.15); grp.add(chimney);
   const chimneyCap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.22, 10), mat(THREE, 0x22252b, 0.45, 0.7));
   chimneyCap.position.set(0.55, 2.72, -0.15); grp.add(chimneyCap);
   // Protruding door with a lighter steel frame, a glowing window, and visible flames inside.
-  const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.15, 0.1), mat(THREE, 0x5d646f, 0.3, 0.85));
+  const doorPlate = new THREE.Mesh(new THREE.BoxGeometry(1.56, 1.3, 0.06), mat(THREE, 0x78818e, 0.28, 0.85));
+  doorPlate.position.set(0, 0.92, 0.55); grp.add(doorPlate);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.15, 0.1), mat(THREE, 0x59616c, 0.3, 0.85));
   door.position.set(0, 0.92, 0.58); grp.add(door);
   const frame = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.9, 0.06), mat(THREE, 0x14161a, 0.4, 0.7));
   frame.position.set(0, 0.92, 0.64); grp.add(frame);

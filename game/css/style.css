@@ -17,10 +17,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#14100c;font-family:
 .hud-mission{bottom:14px;left:50%;transform:translateX(-50%);width:min(620px,72vw);text-align:center;font-weight:800;font-size:16px}
 .route-strip{position:relative;display:flex;justify-content:space-between;border-top:3px solid rgba(255,200,120,.5);margin-top:9px;padding-top:5px;font-size:11px;letter-spacing:.1em;color:#ffd9a0}
 #route-marker{position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:#ff8c2e;border:2px solid #fff2d0}
-.feather{display:inline-block;width:32px;height:32px;margin-right:6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17 2C24 6 27 13 24 21c-2 5-6 8-11 9 1-6 0-12-3-17C7 8 11 3 17 2Z' fill='%23f7ead0' stroke='%23b5772a' stroke-width='1.6'/%3E%3Cpath d='M13 29C14 20 18 11 24 5' stroke='%23b5772a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.feather{display:inline-block;width:44px;height:44px;margin-right:7px;border-radius:50%;background-color:rgba(255,140,46,.28);box-shadow:inset 0 0 0 2px rgba(255,217,160,.75);background-position:center;background-size:80%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17 2C24 6 27 13 24 21c-2 5-6 8-11 9 1-6 0-12-3-17C7 8 11 3 17 2Z' fill='%23f7ead0' stroke='%23b5772a' stroke-width='1.6'/%3E%3Cpath d='M13 29C14 20 18 11 24 5' stroke='%23b5772a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .feather.lost{opacity:.22;filter:grayscale(1)}
-.feather.shield{background-image:none;background:#8ec9ee;color:#123048;border-radius:50%;font-size:15px;font-weight:900;text-align:center;line-height:32px;border:2px solid #dff2ff}
+.feather.shield{background-image:none;background:#8ec9ee;color:#123048;border-radius:50%;font-size:19px;font-weight:900;text-align:center;line-height:44px;border:2px solid #dff2ff}
 body.on-title #hud{visibility:hidden}
+body.on-end #hud{visibility:hidden}
+.best-line{display:none}
 .golden{display:none;color:#ffd94a;font-weight:900;font-size:14px}
 #popup{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%) scale(.8);font-size:46px;font-weight:900;color:#ffd94a;text-shadow:0 3px 0 #7a2c08,0 6px 22px rgba(0,0,0,.6);opacity:0;pointer-events:none}
 #popup.show{opacity:1;transform:translate(-50%,-50%) scale(1);transition:all .15s}

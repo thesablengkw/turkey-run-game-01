@@ -140,7 +140,7 @@ function frame(now) {
   turkey.position.y = sim.y;
   animateTurkey(turkey, t, sim);
   const gapDist = api.farmerGapOverride !== null && api.farmerGapOverride !== undefined ? api.farmerGapOverride : 2 + (1 - sim.farmerGap) * -1.4 + sim.farmerGap * 2.2;
-  farmer.position.set(sim.x * 0.85 + 1.15, 0, turkey.position.z + Math.max(1.1, gapDist));
+  farmer.position.set(sim.x * 0.85 + 1.15 + (api.farmerXShift || 0), 0, turkey.position.z + Math.max(1.1, gapDist));
   farmer.rotation.y = Math.PI;
   turkey.rotation.y = Math.PI;
   animateFarmer(farmer, t, sim);

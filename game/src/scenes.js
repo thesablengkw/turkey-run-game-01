@@ -20,6 +20,15 @@ export function applyShot(shot, api) {
     api.farmerGapOverride = 9;
     // A returning player's card row: the title screen shows the farm's standing bests.
     const best = getBest(); best.score = 24750; best.distance = 1320; best.escapes = 1;
+    api.setObstacles([
+      { type: "haybale", lane: 0, z: 58, done: false },
+      { type: "fence", lane: 2, z: 66, done: false },
+    ]);
+    api.setPickups([
+      { kind: "corn", lane: 1, z: 52, y: 0.2, taken: false },
+      { kind: "corn", lane: 1, z: 54, y: 0.2, taken: false },
+      { kind: "golden", lane: 1, z: 56, y: 0.3, taken: false },
+    ]);
     api.turkey.position.set(0, 0, 0); api.farmer.position.set(-1.4, 0, 5.5);
     return true;
   }
@@ -29,7 +38,7 @@ export function applyShot(shot, api) {
     sim.lane = 1; sim.x = 0; sim.targetX = 0; sim.combo = 2; sim.farmerGap = 0.38;
     sim.stumbles = [29.8]; sim.y = 0.15;
     api.setObstacles([
-      { type: "oven", lane: 2, z: 1064, done: false },
+      { type: "oven", lane: 2, z: 1060, done: false },
       { type: "fence", lane: 0, z: 1072, done: false },
       { type: "haybale", lane: 1, z: 1082, done: false },
     ]);
@@ -40,6 +49,7 @@ export function applyShot(shot, api) {
     ]);
     api.camCtrl.mode = "run";
     api.farmerGapOverride = 2.7;
+    api.farmerXShift = 1.05;
     return true;
   }
   if (shot === "nearmiss") {
@@ -55,26 +65,29 @@ export function applyShot(shot, api) {
     api.setPickups([{ kind: "golden", lane: 1, z: 1762, y: 0.3, taken: false }]);
     api.camCtrl.mode = "run";
     api.farmerGapOverride = 3.1;
+    api.farmerXShift = 1.05;
     showPopup("CLOSE!", "danger");
     setInterval(() => showPopup("CLOSE!", "danger"), 900);
     return true;
   }
   if (shot === "end") {
     hideTitle();
-    baseRun(sim, 1320, 24750, 35);
+    // Caught at night in the Kitchen Yard — a different world from the dusk cover.
+    baseRun(sim, 1740, 29800, 39);
     sim.status = "caught"; sim.farmerGap = 0; sim.stumbles = [29.2, 29.9];
     sim.lane = 0; sim.x = -2.35; sim.targetX = -2.35;
     api.setObstacles([
-      { type: "oven", lane: 2, z: 1336, done: false },
-      { type: "fence", lane: 0, z: 1346, done: false },
-      { type: "haybale", lane: 1, z: 1356, done: false },
+      { type: "oven", lane: 2, z: 1756, done: false },
+      { type: "oven", lane: 0, z: 1766, done: false },
+      { type: "fence", lane: 1, z: 1778, done: false },
     ]);
     api.setPickups([
-      { kind: "corn", lane: 0, z: 1330, y: 0.2, taken: false },
-      { kind: "golden", lane: 2, z: 1342, y: 0.3, taken: false },
+      { kind: "corn", lane: 0, z: 1750, y: 0.2, taken: false },
+      { kind: "golden", lane: 2, z: 1762, y: 0.3, taken: false },
     ]);
     api.camCtrl.mode = "end";
     api.farmerGapOverride = 2.6;
+    api.farmerXShift = 1.5;
     setTimeout(() => showEnd(sim), 60);
     return true;
   }

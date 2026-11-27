@@ -64,6 +64,7 @@ export function showEnd(sim) {
   recordBest(sim);
   const e = el("end-screen"); if (!e) return;
   e.style.display = "flex";
+  document.body.classList.add("on-end");
   const v = el("end-verdict");
   if (v) { v.textContent = sim.status === "escaped" ? "ESCAPED!" : "CAUGHT!"; v.className = "end-verdict " + sim.status; }
   const set = (id, val) => { const n = el(id); if (n) n.textContent = val; };
@@ -72,4 +73,4 @@ export function showEnd(sim) {
   set("end-corn", sim.corn);
   set("end-best", best.score);
 }
-export function hideEnd() { const e = el("end-screen"); if (e) e.style.display = "none"; }
+export function hideEnd() { const e = el("end-screen"); if (e) e.style.display = "none"; document.body.classList.remove("on-end"); }

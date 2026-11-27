@@ -24,6 +24,17 @@ function groundTexture(THREE) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 40); return t;
 }
+function pumpkinTexture(THREE) {
+  // Vertical ribs — a ribbed pumpkin stops reading as an orange ball.
+  const c = document.createElement("canvas"); c.width = 128; c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 64);
+  g.fillStyle = "rgba(120,50,0,.38)";
+  for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 4, 64);
+  g.fillStyle = "rgba(255,220,170,.25)";
+  for (let x = 8; x < 128; x += 16) g.fillRect(x, 0, 3, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function makeSign(THREE, text, bg, fg, w) {
   const grp = new THREE.Group();
   const tex = signTexture(THREE, text, bg, fg);
@@ -57,6 +68,15 @@ export function buildWorld(THREE, scene, seed) {
     const field = new THREE.Mesh(new THREE.PlaneGeometry(60, 400), mat(THREE, sx < 0 ? 0x7a8a35 : 0x8a7a30, 1));
     field.rotation.x = -Math.PI / 2; field.position.set(sx * 38, -0.02, -160); scene.add(field);
   }
+  // Distant hill ring on the horizon — the world must not end in a flat line.
+  const hills = new THREE.Group();
+  const hillMat = mat(THREE, 0x6a5136, 1);
+  for (let i = 0; i < 7; i++) {
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(20 + (i % 3) * 9, 11 + (i % 4) * 3.5, 7), hillMat);
+    hill.position.set(-95 + i * 31, 0, -138 - (i % 2) * 16);
+    hills.add(hill);
+  }
+  scene.add(hills); world.hills = hills;
   const barn = makeBuilding(THREE, 0xa02820, "PARDON FARMS", "#7a1e14"); barn.position.set(-11, 0, -28); barn.rotation.y = 0.5; scene.add(barn); world.barn = barn;
   const kitchen = makeBuilding(THREE, 0x5a4a68, "JED'S KITCHEN", "#2c2438"); kitchen.position.set(11.5, 0, -95); kitchen.rotation.y = -0.45; scene.add(kitchen); world.kitchen = kitchen;
   const distSign = makeSign(THREE, "FREEDOM GATE 500m", "#243018", "#ffe9a8", 6.5);
@@ -102,12 +122,28 @@ export function buildWorld(THREE, scene, seed) {
   world.treeTops = scatter(new THREE.IcosahedronGeometry(0.62, 0), foliageMat, 44, (m, i) => {
     const t = treeSpots[i]; m.makeScale(t.s, t.s, t.s); m.setPosition(t.x + 0.3 * t.s, (1.3 + 1.85) * t.s, t.z);
   }, [0xf07d18, 0xd8a022, 0xa87f1e, 0xe0b93a]);
-  // Corn rows stay cones — but small, low, and golden, tight to the track edge.
-  world.stalks = scatter(new THREE.ConeGeometry(0.3, 1.5, 6), mat(THREE, 0xffffff, 0.95), 60, (m, i) => {
-    const side = i % 2 ? 1 : -1; m.makeTranslation(side * rng.range(5.6, 7.2), 0.75, rng.range(-190, 5));
-  }, [0xc9a227, 0xa87f1e, 0xe0b93a]);
+  world.treeSides = scatter(new THREE.IcosahedronGeometry(0.55, 0), foliageMat, 44, (m, i) => {
+    const t = treeSpots[i]; const dir = i % 2 ? 1 : -1;
+    m.makeScale(t.s, t.s * 0.9, t.s); m.setPosition(t.x + dir * 0.78 * t.s, (1.3 + 0.55) * t.s, t.z + 0.15);
+  }, [0xc9520c, 0xe07b24, 0x9aa52e, 0xd8a022]);
+  // Corn is composed, not coned: stalk + golden cob + two green leaves per plant.
+  const cornSpots = [];
+  world.cornStalks = scatter(new THREE.CylinderGeometry(0.035, 0.05, 1.6, 5), mat(THREE, 0x7a9a2e, 0.95), 60, (m, i) => {
+    const side = i % 2 ? 1 : -1; const x = side * rng.range(5.6, 7.4); const z = rng.range(-190, 5);
+    cornSpots.push({ x, z });
+    m.makeTranslation(x, 0.8, z);
+  });
+  world.cornCobs = scatter(new THREE.ConeGeometry(0.09, 0.42, 6), mat(THREE, 0xffffff, 0.8), 60, (m, i) => {
+    const p = cornSpots[i]; m.makeTranslation(p.x + 0.1, 1.05, p.z);
+  }, [0xe0b93a, 0xc9a227, 0xf2c12e]);
+  world.cornLeaves = scatter(new THREE.ConeGeometry(0.09, 0.85, 4), mat(THREE, 0x5d8a34, 0.95), 60, (m, i) => {
+    const p = cornSpots[i]; const dir = i % 2 ? 1 : -1;
+    m.makeRotationZ(dir * 0.7); m.setPosition(p.x + dir * 0.22, 0.75, p.z);
+  });
+  world.stalks = world.cornStalks;
   const pumpkinSpots = [];
-  world.pumpkins = scatter(new THREE.SphereGeometry(0.42, 10, 8), mat(THREE, 0xffffff, 0.8), 36, (m, i) => {
+  const pumpkinMat = new THREE.MeshStandardMaterial({ map: pumpkinTexture(THREE), roughness: 0.8 });
+  world.pumpkins = scatter(new THREE.SphereGeometry(0.42, 12, 9), pumpkinMat, 36, (m, i) => {
     const side = i % 2 ? 1 : -1; const x = side * rng.range(5.8, 11); const z = rng.range(-180, 2);
     pumpkinSpots.push({ x, z });
     m.makeScale(1, 0.78, 1); m.setPosition(x, 0.32, z);
