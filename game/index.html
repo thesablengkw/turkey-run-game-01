@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Run — Gobble or Be Gobbled</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game-canvas"></canvas>
+  <div id="hud">
+    <div class="panel hud-left">
+      <div class="label">DISTANCE</div>
+      <div id="hud-distance" class="big">0 m</div>
+      <div id="hud-zone" class="chip">ZONE: BARNYARD</div>
+      <div class="label">LIVES</div>
+      <div id="hud-lives"></div>
+    </div>
+    <div class="panel hud-right">
+      <div class="label">SCORE</div>
+      <div id="hud-score" class="big">000000</div>
+      <div class="row"><span>CORN</span><strong id="hud-corn">0</strong><span id="hud-combo">x1</span></div>
+      <div class="row"><span>SPEED</span><strong id="hud-speed">0 m/s</strong></div>
+      <div id="hud-golden" class="golden">GOLDEN CORN 2x</div>
+    </div>
+    <div class="panel hud-chase">
+      <div class="label">CHASE — FARMER JED</div>
+      <div class="chase-bar"><div id="chase-fill" class="chase-fill"></div></div>
+    </div>
+    <div class="panel hud-mission">
+      <div id="hud-mission">REACH THE FREEDOM GATE — 2400 m TO GO</div>
+      <div class="route-strip">
+        <span class="zone-label">BARNYARD</span><span class="zone-label">HARVEST</span><span class="zone-label">KITCHEN</span>
+        <div id="route-marker"></div>
+      </div>
+    </div>
+    <div id="popup" class="popup"></div>
+    <div id="pause-hint">P pause · Arrows move · Space jump · S duck</div>
+  </div>
+  <div id="title-screen" class="overlay">
+    <h1 class="mega-title">TURKEY RUN</h1>
+    <p class="tagline">Gobble or be gobbled — outrun Farmer Jed to the Freedom Gate.</p>
+    <button id="btn-run" class="menu-btn primary">RUN</button>
+    <button id="btn-how" class="menu-btn">HOW TO PLAY</button>
+    <p id="how-text" class="how-text">Arrows / A D move, Space jumps, S ducks under knife gates. Two stumbles in a row and Jed catches you. Grab corn, chase golden corn, reach 2400 m.</p>
+    <div class="coop-row">
+      <div class="coop-card"><div class="label">BEST SCORE</div><div id="coop-score" class="coop-val">0</div></div>
+      <div class="coop-card"><div class="label">BEST DISTANCE</div><div id="coop-dist" class="coop-val">0 m</div></div>
+      <div class="coop-card"><div class="label">ESCAPES</div><div id="coop-esc" class="coop-val">0</div></div>
+    </div>
+    <div id="best-line" class="best-line">BEST 0 · 0 m · ESCAPES 0</div>
+  </div>
+  <div id="end-screen" class="overlay" style="display:none">
+    <div class="end-panel">
+      <h2 id="end-verdict" class="end-verdict caught">CAUGHT!</h2>
+      <p class="end-sub">Thanksgiving almost had a main course.</p>
+      <div class="stats-grid">
+        <div><div class="label">SCORE</div><div id="end-score" class="stat-val">0</div></div>
+        <div><div class="label">DISTANCE</div><div id="end-distance" class="stat-val">0 m</div></div>
+        <div><div class="label">CORN</div><div id="end-corn" class="stat-val">0</div></div>
+        <div><div class="label">BEST</div><div id="end-best" class="stat-val">0</div></div>
+      </div>
+      <button id="btn-restart" class="menu-btn primary restart">RESTART</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+import { LANES } from "./config.js";
+import { createRng } from "./random.js";
+import { buildObstacle, buildCorn, glowSprite } from "./hazards.js";
+
+function mat(THREE, color, rough, metal) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough ?? 0.9, metalness: metal ?? 0 });
+}
+function signTexture(THREE, text, bg, fg) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+  const g = c.getContext("2d");
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 128);
+  g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112);
+  g.fillStyle = fg; g.font = "bold 52px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(text, 256, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function groundTexture(THREE) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#8a6f42"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "rgba(255,240,200,.14)";
+  for (let i = 0; i < 60; i++) g.fillRect(Math.random() * 250, Math.random() * 250, 18, 3);
+  g.fillStyle = "rgba(70,50,20,.25)"; g.fillRect(0, 0, 10, 256); g.fillRect(246, 0, 10, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 40); return t;
+}
+function makeSign(THREE, text, bg, fg, w) {
+  const grp = new THREE.Group();
+  const tex = signTexture(THREE, text, bg, fg);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(w || 5, (w || 5) * 0.25), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, emissive: 0xffffff, emissiveIntensity: 0.08, emissiveMap: tex }));
+  board.position.y = 2.6; grp.add(board);
+  for (const sx of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.14), mat(THREE, 0x5a3a20, 0.85));
+    post.position.set(sx * (w || 5) * 0.42, 1.3, -0.05); grp.add(post);
+  }
+  return grp;
+}
+function makeBuilding(THREE, color, sign, signBg) {
+  const grp = new THREE.Group();
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(7, 4.2, 5), mat(THREE, color, 0.9));
+  walls.position.y = 2.1; walls.castShadow = true; grp.add(walls);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 2, 4), mat(THREE, 0x6e2a1e, 0.9));
+  roof.position.y = 5.2; roof.rotation.y = Math.PI / 4; roof.scale.z = 0.72; grp.add(roof);
+  for (const wx of [-1.8, 1.8]) {
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1), new THREE.MeshStandardMaterial({ color: 0xffc35a, emissive: 0xff9a1e, emissiveIntensity: 1.1 }));
+    win.position.set(wx, 2.2, 2.53); grp.add(win);
+  }
+  const s = makeSign(THREE, sign, signBg, "#fff2d0", 6); s.position.set(0, 1.1, 2.6); grp.add(s);
+  return grp;
+}
+export function buildWorld(THREE, scene, seed) {
+  const rng = createRng(seed || 1234);
+  const world = { pools: {}, pickupsPool: [], signs: [], bulbs: [] };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 400), new THREE.MeshStandardMaterial({ map: groundTexture(THREE), roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.z = -160; ground.receiveShadow = true; scene.add(ground); world.ground = ground;
+  for (const sx of [-1, 1]) {
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(60, 400), mat(THREE, sx < 0 ? 0x7a8a35 : 0x8a7a30, 1));
+    field.rotation.x = -Math.PI / 2; field.position.set(sx * 38, -0.02, -160); scene.add(field);
+  }
+  const barn = makeBuilding(THREE, 0xa02820, "PARDON FARMS", "#7a1e14"); barn.position.set(-11, 0, -28); barn.rotation.y = 0.5; scene.add(barn);
+  const kitchen = makeBuilding(THREE, 0x5a4a68, "JED'S KITCHEN", "#2c2438"); kitchen.position.set(11.5, 0, -95); kitchen.rotation.y = -0.45; scene.add(kitchen);
+  const distSign = makeSign(THREE, "FREEDOM GATE 500m", "#243018", "#ffe9a8", 6.5);
+  distSign.position.set(6.5, 0, -55); distSign.rotation.y = -0.25; scene.add(distSign);
+  // Freedom gate arch
+  const gate = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, 0.4), mat(THREE, 0x7a5230, 0.85));
+    post.position.set(sx * 4.2, 2.6, 0); gate.add(post);
+  }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.5, 0.5), mat(THREE, 0x7a5230, 0.85));
+  beam.position.y = 5.1; gate.add(beam);
+  const gateSign = makeSign(THREE, "FREEDOM GATE", "#243018", "#ffe9a8", 7); gateSign.position.y = 2.6; gate.add(gateSign);
+  gate.position.z = -400; scene.add(gate); world.gate = gate;
+  // Instanced props
+  function scatter(geo, material, count, place, colors) {
+    const mesh = new THREE.InstancedMesh(geo, material, count);
+    const m = new THREE.Matrix4(); const col = new THREE.Color();
+    for (let i = 0; i < count; i++) {
+      place(m, i);
+      mesh.setMatrixAt(i, m);
+      if (colors) { col.setHex(colors[Math.floor(rng.next() * colors.length)]); mesh.setColorAt(i, col); }
+    }
+    mesh.instanceMatrix.needsUpdate = true; scene.add(mesh); return mesh;
+  }
+  const dummyPos = [];
+  world.fences = scatter(new THREE.BoxGeometry(0.12, 1, 0.12), mat(THREE, 0x8a6138, 0.9), 60, (m, i) => {
+    const side = i % 2 ? 1 : -1; const z = -Math.floor(i / 2) * 13 - 4;
+    m.makeTranslation(side * 5.2, 0.5, z); dummyPos.push(z);
+  });
+  world.stalks = scatter(new THREE.ConeGeometry(0.32, 1.9, 6), mat(THREE, 0xffffff, 0.95), 90, (m, i) => {
+    const side = i % 2 ? 1 : -1; m.makeTranslation(side * rng.range(6.5, 13), 0.9, rng.range(-190, 5));
+  }, [0xc9a227, 0xa87f1e, 0xe0b93a, 0x7a9a2e]);
+  world.pumpkins = scatter(new THREE.SphereGeometry(0.42, 10, 8), mat(THREE, 0xffffff, 0.8), 36, (m, i) => {
+    const side = i % 2 ? 1 : -1; m.makeScale(1, 0.78, 1); m.setPosition(side * rng.range(5.8, 11), 0.32, rng.range(-180, 2));
+  }, [0xe06a12, 0xf07d18, 0xc9520c]);
+  world.chickens = scatter(new THREE.SphereGeometry(0.22, 8, 6), mat(THREE, 0xffffff, 0.9), 24, (m, i) => {
+    const side = i % 2 ? 1 : -1; m.makeScale(1, 0.9, 1.25); m.setPosition(side * rng.range(5.5, 9), 0.28, rng.range(-150, 0));
+  }, [0xffffff, 0xf0e0c0, 0xd8c8a8]);
+  // String bulbs for night
+  const bulbGeo = new THREE.SphereGeometry(0.07, 6, 6);
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xffc35a, emissive: 0xffa62a, emissiveIntensity: 1.6 });
+  world.bulbMesh = new THREE.InstancedMesh(bulbGeo, bulbMat, 40);
+  {
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < 40; i++) {
+      const side = i % 2 ? 1 : -1; const z = -Math.floor(i / 2) * 18 - 10;
+      m.makeTranslation(side * 4.6, 3.1 + Math.sin(i) * 0.15, z);
+      world.bulbMesh.setMatrixAt(i, m);
+    }
+    world.bulbMesh.instanceMatrix.needsUpdate = true; scene.add(world.bulbMesh);
+  }
+  // Obstacle pools
+  for (const type of ["oven", "knifegate", "haybale", "fence"]) {
+    world.pools[type] = [];
+    for (let i = 0; i < 6; i++) {
+      const mesh = buildObstacle(THREE, type); mesh.visible = false; scene.add(mesh);
+      world.pools[type].push(mesh);
+    }
+  }
+  for (let i = 0; i < 24; i++) {
+    const mesh = buildCorn(THREE, false); mesh.visible = false; scene.add(mesh);
+    world.pickupsPool.push({ mesh, golden: false });
+    const gmesh = buildCorn(THREE, true); gmesh.visible = false; scene.add(gmesh);
+    world.pickupsPool.push({ mesh: gmesh, golden: true });
+  }
+  world.glow = glowSprite(THREE, 0xff8c2e, 5); world.glow.position.set(9, 6, -60); scene.add(world.glow);
+  return world;
+}
+export function syncWorld(world, sim, obstacles, pickups, playerZ) {
+  for (const type in world.pools) for (const mesh of world.pools[type]) mesh.visible = false;
+  const used = {};
+  for (const o of obstacles || []) {
+    const rel = o.z - sim.distance;
+    if (rel < -4 || rel > 55 || o.done && rel < -1) continue;
+    const idx = used[o.type] || 0; used[o.type] = idx + 1;
+    const pool = world.pools[o.type];
+    if (!pool || idx >= pool.length) continue;
+    const mesh = pool[idx];
+    mesh.visible = !o.done;
+    mesh.position.set(LANES[o.lane], 0, playerZ - rel);
+  }
+  let ci = 0;
+  for (const p of pickups || []) {
+    const rel = p.z - sim.distance;
+    if (rel < -3 || rel > 55 || p.taken) continue;
+    while (ci < world.pickupsPool.length && world.pickupsPool[ci].golden !== (p.kind === "golden")) ci++;
+    if (ci >= world.pickupsPool.length) break;
+    const entry = world.pickupsPool[ci]; ci++;
+    entry.mesh.visible = true;
+    entry.mesh.position.set(LANES[p.lane], (p.y || 0) + 0.25, playerZ - rel);
+    entry.mesh.rotation.y += 0.04;
+  }
+  for (let i = ci; i < world.pickupsPool.length; i++) world.pickupsPool[i].mesh.visible = false;
+  if (world.ground) world.ground.position.z = playerZ - 160 + (sim.distance % 6.4);
+  if (world.gate) {
+    const gateRel = 2400 - sim.distance;
+    world.gate.visible = gateRel > -5 && gateRel < 120;
+    world.gate.position.z = playerZ - gateRel;
+  }
+}
