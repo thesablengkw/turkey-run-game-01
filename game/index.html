@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Run — Gobble or Be Gobbled</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+<div id="hud">
+  <div class="panel tl">
+    <div class="label">SCORE</div><div id="scoreVal" class="big">000000</div>
+    <div class="row"><span id="distVal">0 m</span><span id="zoneChip" class="chip">ZONE: BARNYARD</span></div>
+    <div class="row"><span class="label">LIVES</span><span id="feathers" class="feathers">🪶🪶🪶</span></div>
+  </div>
+  <div class="panel tr">
+    <div class="label">CHASE — FARMER JED</div>
+    <div class="chasebar"><div id="chaseFill"></div></div>
+    <div id="chaseLabel" class="chaseLabel">CHASE</div>
+    <div id="searchBadge" class="searchBadge">👁 JED LOST SIGHT OF YOU — SEARCHING…</div>
+    <div class="row"><span class="label">SPEED</span><span id="speedVal">43 KM/H</span></div>
+  </div>
+  <div class="panel bl">
+    <div class="label">MISSION</div>
+    <div id="missionVal" class="mission">REACH FREEDOM GATE — 2,400 m</div>
+    <div class="route"><span class="rname">BARNYARD</span><span class="rname">HARVEST</span><span class="rname">KITCHEN</span><span class="rname">GATE</span><div id="routeMark" class="routeMark">🦃</div><div class="routeLine"></div></div>
+  </div>
+  <div class="panel br">
+    <div class="row"><span class="label">🌽 CORN</span><span id="cornVal" class="big2">0</span></div>
+    <div class="row"><span class="label">COMBO</span><span id="comboVal" class="big2">×1.0</span></div>
+    <div class="hint">←/→ move · Space jump · ↓ duck &amp; HIDE behind hay · P pause</div>
+  </div>
+  <div id="popup" class="popup"></div>
+</div>
+
+<div id="titleScreen" class="screen" style="display:none">
+  <div class="mega">TURKEY RUN</div>
+  <div class="tagline">Gobble or Be Gobbled — PARDON's great escape</div>
+  <div class="menu">
+    <button id="runBtn" class="btn primary">▶ RUN</button>
+    <button id="howBtn" class="btn">HOW TO PLAY</button>
+    <button class="btn" onclick="document.getElementById('bestCards').scrollIntoView()">BEST</button>
+  </div>
+  <div id="howPanel" class="how" style="display:none">Dodge hay &amp; fences (jump), duck under carving-knife gates, change lanes around ovens. Duck behind a hay bale to break Jed's line of sight — he will stop and SEARCH. Two stumbles in 4.5 s and you are CAUGHT. Cross the Freedom Gate at 2,400 m to ESCAPE!</div>
+  <div id="bestCards" class="cards">
+    <div class="card">BEST SCORE<b>18,240</b></div><div class="card">BEST DISTANCE<b>2,214 m</b></div><div class="card">ESCAPES<b>3</b></div>
+  </div>
+</div>
+
+<div id="endScreen" class="screen" style="display:none">
+  <div id="endTitle" class="mega2 caught">CAUGHT!</div>
+  <div id="endStats" class="endStats"></div>
+  <button id="restartBtn" class="btn primary big-btn">↻ RESTART</button>
+  <div class="hint light">Enter also restarts</div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
