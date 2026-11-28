@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Run — Gobble or Be Gobbled</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- In-run HUD -->
+<div id="hud" class="hidden">
+  <div class="panel hud-score">
+    <div class="label">SCORE</div>
+    <div id="score" class="big">0</div>
+    <div class="row"><span class="label">DISTANCE</span> <span id="distance">0 m</span></div>
+    <div id="zone-chip" class="chip">ZONE: BARNYARD</div>
+  </div>
+  <div class="panel hud-status">
+    <div class="row"><span class="label">LIVES</span> <span id="lives"></span></div>
+    <div id="chase" class="chase">
+      <div class="chase-label label">CHASE: JED GAP</div>
+      <div class="chase-track"><div id="chase-fill" class="safe"></div></div>
+    </div>
+    <div class="row"><span class="label">CORN</span> <span id="corn">0</span> <span id="combo" class="combo"></span></div>
+    <div class="row"><span class="label">SPEED</span> <span id="speed">12 m/s</span></div>
+    <div id="shield-badge" class="badge hidden">HAY SHIELD UP</div>
+    <div id="golden-badge" class="badge golden hidden">GOLDEN 2x</div>
+  </div>
+  <div class="panel hud-mission">
+    <div class="label">MISSION</div>
+    <div id="mission">REACH FREEDOM GATE</div>
+    <div class="route">
+      <span class="route-stop">BARNYARD</span><span class="route-stop">HARVEST</span><span class="route-stop">KITCHEN</span><span class="route-stop">FREEDOM GATE</span>
+      <div class="route-line"><div id="route-marker"></div></div>
+    </div>
+  </div>
+  <div id="popup" class="popup"></div>
+</div>
+
+<!-- Title screen -->
+<div id="title-screen">
+  <h1 class="mega-title">TURKEY RUN</h1>
+  <div class="tagline">GOBBLE OR BE GOBBLED — outrun Farmer Jed to the Freedom Gate!</div>
+  <div class="menu">
+    <button id="btn-run" class="btn primary">RUN!</button>
+    <button id="btn-how" class="btn">HOW TO PLAY</button>
+  </div>
+  <div id="how-panel" class="panel hidden">
+    <p><b>&larr; &rarr;</b> / A D — change lane &nbsp; <b>&uarr;</b> / W / Space — jump hay bales &amp; fences</p>
+    <p><b>&darr;</b> / S — duck under carving-knife gates &nbsp; Ovens block a whole lane — switch!</p>
+    <p>Grab corn for score, golden corn for 2x, hay shields block one stumble.
+    Two stumbles in 4.5 s and Jed catches you. Reach the Freedom Gate at 2,400 m to escape. P pauses.</p>
+  </div>
+  <div class="best-cards">
+    <div class="panel best-card"><div class="label">BEST SCORE</div><div id="best-score" class="big">0</div></div>
+    <div class="panel best-card"><div class="label">BEST DISTANCE</div><div id="best-distance" class="big">0 m</div></div>
+    <div class="panel best-card"><div class="label">ESCAPES</div><div id="best-escapes" class="big">0</div></div>
+  </div>
+</div>
+
+<!-- End screen (compact, side-placed: the staged scene stays visible) -->
+<div id="end-screen" class="hidden">
+  <div class="panel end-panel">
+    <h2 id="end-title" class="end-caught">CAUGHT!</h2>
+    <div class="row"><span class="label">FINAL SCORE</span> <span id="end-score">0</span></div>
+    <div class="row"><span class="label">DISTANCE</span> <span id="end-distance">0 m</span></div>
+    <div class="row"><span class="label">CORN</span> <span id="end-corn">0</span></div>
+    <div class="row"><span class="label">BEST</span> <span id="end-best">0</span></div>
+    <button id="btn-restart" class="btn primary">RESTART</button>
+  </div>
+</div>
+
+<div id="pause-screen" class="hidden"><div class="panel pause-panel">PAUSED — press P to resume</div></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
