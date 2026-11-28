@@ -1,6 +1,7 @@
 // hazards.js — oven / carving-knife gate / hay bale / fence / corn / freedom gate meshes.
 import * as THREE from 'three';
 import { makeGlowSprite } from './farmer.js';
+import { hayTextureRich, steelTexture, woodTexture } from './textures.js';
 function mat(color, rough = 0.85, metal = 0) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 }
@@ -15,7 +16,7 @@ function signTexture(text, bg, fg) {
 }
 export function buildOven() {
   const g = new THREE.Group();
-  const steel = mat(0x4b4f57, 0.35, 0.8);
+  const steel = new THREE.MeshStandardMaterial({ map: steelTexture(), roughness: 0.4, metalness: 0.7 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.0, 1.1), steel); body.position.y = 1.0; g.add(body);
   const door = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.3, 0.1), mat(0x2c2f36, 0.3, 0.7));
   door.position.set(0, 0.95, 0.58); g.add(door);
@@ -28,7 +29,7 @@ export function buildOven() {
   }
   const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.9, 10), steel);
   pipe.position.set(0.6, 2.4, 0); g.add(pipe);
-  const glow = makeGlowSprite(0xff8c2e, 0.75); glow.scale.setScalar(3.4); glow.position.set(0, 1.0, 0.9); g.add(glow);
+  const glow = makeGlowSprite(0xff8c2e, 0.5); glow.scale.setScalar(2.4); glow.position.set(0, 1.0, 0.9); g.add(glow);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(1.7, 20),
     new THREE.MeshBasicMaterial({ color: 0xff7a1e, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.03, 1.1); g.add(pool);
@@ -57,14 +58,7 @@ export function buildKnifeGate() {
   sign.position.set(0, 2.35, 0.12); g.add(sign);
   return g;
 }
-function hayTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d');
-  x.fillStyle = '#d9a441'; x.fillRect(0, 0, 128, 128);
-  x.strokeStyle = 'rgba(140,95,20,.7)'; x.lineWidth = 3;
-  for (let r = 10; r < 64; r += 9) { x.beginPath(); x.arc(64, 64, r, 0, Math.PI * 2); x.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+function hayTexture() { return hayTextureRich(); }
 export function buildHayBale(big) {
   const g = new THREE.Group();
   const r = big ? 0.95 : 0.72;
@@ -77,7 +71,7 @@ export function buildHayBale(big) {
 }
 export function buildFence() {
   const g = new THREE.Group();
-  const wood = mat(0x8a6238, 0.85);
+  const wood = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.85 });
   for (const px of [-0.85, 0, 0.85]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.05, 0.16), wood);
     p.position.set(px, 0.52, 0); g.add(p);
@@ -99,17 +93,29 @@ export function buildCorn(golden) {
 }
 export function buildFreedomGate() {
   const g = new THREE.Group();
-  const wood = mat(0x5f4126, 0.8);
+  const wood = new THREE.MeshStandardMaterial({ map: woodTexture('#5f4126', '#33200c', '#8a6538'), roughness: 0.8 });
   for (const s of [-1, 1]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.6, 0.4), wood);
     post.position.set(s * 3.6, 2.3, 0); g.add(post);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8),
       new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84d, emissiveIntensity: 2.6 }));
     lamp.position.set(s * 3.6, 4.35, 0.25); g.add(lamp);
-    const glow = makeGlowSprite(0xffc46b, 0.65); glow.scale.setScalar(1.8); glow.position.copy(lamp.position); g.add(glow);
+    const glow = makeGlowSprite(0xffc46b, 0.8); glow.scale.setScalar(2.3); glow.position.copy(lamp.position); g.add(glow);
   }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.45, 0.4), wood);
   beam.position.y = 4.5; g.add(beam);
+  // string bulbs under the beam — bright practicals that pop at twilight,
+  // festive multi-colour so the dark end scene gains colour buckets
+  const bulbCols = [0xffd94d, 0xff5a3c, 0x7dc95e, 0xffb84d, 0x6ec3ff];
+  for (let i = 0; i < 9; i++) {
+    const bx = -3.2 + i * 0.8, by = 4.22 - Math.sin((i / 8) * Math.PI) * 0.16;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6),
+      new THREE.MeshStandardMaterial({ color: bulbCols[i % bulbCols.length], emissive: bulbCols[i % bulbCols.length], emissiveIntensity: 3.4 }));
+    bulb.position.set(bx, by, 0.3); g.add(bulb);
+    const bGlow = makeGlowSprite(bulbCols[i % bulbCols.length], 0.55); bGlow.scale.setScalar(1.0); bGlow.position.copy(bulb.position); g.add(bGlow);
+    const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 4), mat(0x1c1410, 0.9));
+    drop.position.set(bx, by + 0.12, 0.3); g.add(drop);
+  }
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.05),
     new THREE.MeshStandardMaterial({ map: signTexture('FREEDOM GATE', '#1d4d33', '#ffe9b0'), emissive: 0xffffff, emissiveMap: signTexture('FREEDOM GATE', '#1d4d33', '#ffe9b0'), emissiveIntensity: 0.4, side: THREE.DoubleSide }));
   banner.position.set(0, 3.8, 0.22); banner.rotation.y = Math.PI; g.add(banner);

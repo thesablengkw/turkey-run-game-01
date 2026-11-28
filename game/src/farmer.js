@@ -1,16 +1,9 @@
 // farmer.js — Farmer Jed: multi-part mesh, BIG readable carving knife,
 // chase / search / catch animation states.
 import * as THREE from 'three';
+import { plaidTexture } from './textures.js';
 function mat(color, rough = 0.85, metal = 0) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-}
-function plaidTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const x = c.getContext('2d');
-  x.fillStyle = '#a33327'; x.fillRect(0, 0, 64, 64);
-  x.fillStyle = 'rgba(255,220,150,.55)';
-  for (let i = 0; i < 64; i += 16) { x.fillRect(i, 0, 4, 64); x.fillRect(0, i, 64, 4); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 export function buildFarmer() {
   const g = new THREE.Group();
@@ -41,16 +34,24 @@ export function buildFarmer() {
   const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.7, 8), mat(0xa33327));
   armMesh.position.y = -0.3; armR.add(armMesh);
   const knife = new THREE.Group(); knife.position.y = -0.68; armR.add(knife); g.userData.knife = knife;
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.3, 8), mat(0x4a2c14, 0.7));
-  knife.add(handle);
-  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 0.12, metalness: 1.0, emissive: 0x8fa3b8, emissiveIntensity: 0.55 });
-  // blade points UP from the fist — silhouettes against the sky when the arm is raised
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1.3, 0.32), bladeMat);
-  blade.position.y = 0.78; knife.add(blade);
-  const edge = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 4), bladeMat);
-  edge.scale.x = 0.16; edge.position.y = 1.6; knife.add(edge);
-  const glint = makeGlowSprite(0xffffff, 0.95); glint.position.y = 0.95; glint.scale.setScalar(1.5); knife.add(glint);
-  const glint2 = makeGlowSprite(0xcfe4ff, 0.8); glint2.position.y = 1.5; glint2.scale.setScalar(0.9); knife.add(glint2);
+  // BROAD carving knife: chunky dark handle + brass guard + WIDE flat blade.
+  // No big glow sprite — the steel silhouette itself must read at 512px.
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.46, 10), mat(0x2e1a0c, 0.65));
+  handle.position.y = 0.1; knife.add(handle);
+  const grip1 = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 6, 12), mat(0x8a5f14, 0.5, 0.6));
+  grip1.rotation.x = Math.PI / 2; grip1.position.y = 0.0; knife.add(grip1);
+  const grip2 = grip1.clone(); grip2.position.y = 0.2; knife.add(grip2);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.62), mat(0xc8a038, 0.35, 0.8));
+  guard.position.y = 0.36; knife.add(guard);
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xdfe6ec, roughness: 0.35, metalness: 0.35, emissive: 0x707e8c, emissiveIntensity: 0.5 });
+  // wide blade: 0.62 deep (z) x 0.95 tall — a carving-knife slab, not a sliver
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.95, 0.62), bladeMat);
+  blade.position.set(0, 0.86, 0.1); knife.add(blade);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.95, 0.1), mat(0x9aa4ae, 0.3, 0.9));
+  spine.position.set(0, 0.86, -0.16); knife.add(spine);
+  const edge = new THREE.Mesh(new THREE.ConeGeometry(0.31, 0.42, 4), bladeMat);
+  edge.scale.x = 0.1; edge.position.set(0, 1.52, 0.1); knife.add(edge);
+  const glint = makeGlowSprite(0xffffff, 0.28); glint.position.set(0, 1.0, 0.42); glint.scale.setScalar(0.55); knife.add(glint);
   // left arm holds a lantern (practical light at night, search prop by day)
   const armL = new THREE.Group(); armL.position.set(-0.5, 1.72, 0); g.add(armL); g.userData.armL = armL;
   const armMeshL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.66, 8), mat(0xa33327));
@@ -82,11 +83,13 @@ export function animateFarmer(g, t, farmerState) {
   g.userData.legL.rotation.x = run * 0.75; g.userData.legR.rotation.x = -run * 0.75;
   if (farmerState === 'SEARCH') {
     g.userData.headPivot.rotation.y = Math.sin(t * 1.7) * 0.85; // looking left / right
-    g.userData.armR.rotation.x = -0.7;                        // knife lowered while searching
-    g.userData.armL.rotation.x = -0.9 + Math.sin(t * 1.7) * 0.25; // lantern sweeps
+    g.userData.headPivot.rotation.x = 0.18;                   // head tipped, scanning the ground
+    g.userData.armR.rotation.x = -0.55;                        // knife lowered while searching
+    g.userData.armL.rotation.x = -1.55 + Math.sin(t * 1.7) * 0.22; // lantern raised high, sweeping
     g.position.y = 0;
   } else {
     g.userData.headPivot.rotation.y = 0;
+    g.userData.headPivot.rotation.x = 0;
     g.userData.armR.rotation.x = -2.35 + Math.sin(t * 11) * 0.16; // knife pumps, raised
     g.userData.armL.rotation.x = -run * 0.6;
     g.position.y = Math.abs(Math.sin(t * 11)) * 0.06;

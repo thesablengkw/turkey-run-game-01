@@ -8,7 +8,7 @@ body { font-family: "Arial Narrow", "Helvetica Neue Condensed", system-ui, sans-
   border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(5px); min-width: 210px;
   box-shadow: 0 4px 18px rgba(0,0,0,.35); }
 .panel.tl { top: 14px; left: 14px; } .panel.tr { top: 14px; right: 14px; }
-.panel.bl { bottom: 14px; left: 14px; } .panel.br { bottom: 14px; right: 14px; }
+.panel.bl { bottom: 14px; left: 14px; min-width: 348px; } .panel.br { bottom: 14px; right: 14px; }
 .label { font-size: 12px; letter-spacing: 2px; color: #ffcf87; font-weight: 700; }
 .big { font-size: 38px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 0 #7a3c00; }
 .big2 { font-size: 24px; font-weight: 900; color: #ffd94d; }
@@ -21,7 +21,7 @@ body { font-family: "Arial Narrow", "Helvetica Neue Condensed", system-ui, sans-
 .searchBadge { display: none; margin-top: 5px; background: #ffd94d; color: #4a3200; font-weight: 900;
   font-size: 14px; border-radius: 8px; padding: 3px 8px; }
 .mission { font-size: 18px; font-weight: 900; color: #fff; margin-top: 2px; }
-.route { position: relative; margin-top: 12px; display: flex; justify-content: space-between; font-size: 11px; color: #ffcf87; font-weight: 700; }
+.route { position: relative; margin-top: 12px; display: flex; justify-content: space-between; gap: 16px; min-width: 316px; font-size: 11px; color: #ffcf87; font-weight: 700; }
 .routeLine { position: absolute; left: 0; right: 0; top: 20px; height: 5px; background: rgba(255,255,255,.25); border-radius: 3px; }
 .routeMark { position: absolute; top: 12px; left: 0; font-size: 17px; transition: left .3s; z-index: 2; }
 .hint { font-size: 12.5px; color: #e8d9bd; margin-top: 6px; max-width: 250px; }

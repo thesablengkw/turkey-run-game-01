@@ -1,11 +1,15 @@
 // turkey.js — PARDON the turkey: a sculpted multi-part mesh (never one box).
 import * as THREE from 'three';
+import { featherTexture } from './textures.js';
 function mat(color, rough = 0.9, metal = 0) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 }
+function featherMat(base, dark, light) {
+  return new THREE.MeshStandardMaterial({ map: featherTexture(base, dark, light), roughness: 0.92 });
+}
 export function buildTurkey() {
   const g = new THREE.Group();
-  const bronze = mat(0x7a5532), dark = mat(0x54381e), cream = mat(0xefe4cc), red = mat(0xc8352b);
+  const bronze = featherMat('#7a5532', '#3f2810', '#bd9663'), dark = featherMat('#54381e', '#2c1a08', '#8a6538'), cream = featherMat('#efe4cc', '#b8a071', '#fff6de'), red = mat(0xc8352b);
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 16), bronze);
   body.scale.set(1, 0.92, 1.3); body.position.y = 0.78; g.add(body);
   const breast = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), cream);
@@ -23,7 +27,7 @@ export function buildTurkey() {
   }
   g.add(tail); g.userData.tail = tail;
   // neck + head
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.55, 10), mat(0x9a6a3d));
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.55, 10), featherMat('#9a6a3d', '#5f3d1a', '#c8a068'));
   neck.position.set(0, 1.28, 0.55); neck.rotation.x = 0.35; g.add(neck);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(0xb08a58));
   head.position.set(0, 1.58, 0.68); g.add(head); g.userData.head = head;

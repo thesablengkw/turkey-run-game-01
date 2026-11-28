@@ -5,6 +5,7 @@ import { LANE_X, GATE_DISTANCE } from './config.js';
 import { makeRng } from './random.js';
 import { buildFreedomGate } from './hazards.js';
 import { makeGlowSprite } from './farmer.js';
+import { groundTexture, trackTexture, barnTexture, woodTexture } from './textures.js';
 function mat(color, rough = 0.9, metal = 0) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 }
@@ -30,10 +31,12 @@ export function buildWorld(scene, seed) {
   sky.name = 'skyDome'; world.add(sky); world.userData.sky = sky;
   setSky(world, 0xf6e3b0, 0x8ec9ee);
   // ground: dirt track + grass shoulders
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, GATE_DISTANCE + 500), mat(0x9a7a44, 1));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, GATE_DISTANCE + 500),
+    new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, (GATE_DISTANCE + 300) / 2);
   ground.receiveShadow = true; world.add(ground);
-  const track = new THREE.Mesh(new THREE.PlaneGeometry(8.6, GATE_DISTANCE + 500), mat(0xb08c58, 1));
+  const track = new THREE.Mesh(new THREE.PlaneGeometry(8.6, GATE_DISTANCE + 500),
+    new THREE.MeshStandardMaterial({ map: trackTexture(), roughness: 1 }));
   track.rotation.x = -Math.PI / 2; track.position.set(0, 0, (GATE_DISTANCE + 300) / 2);
   track.receiveShadow = true; world.add(track);
   for (const lx of LANE_X) { // lane guide strips
@@ -43,10 +46,13 @@ export function buildWorld(scene, seed) {
   }
   // red barn (multi-part: core, roof, doors, silo, named sign)
   const barn = new THREE.Group(); barn.position.set(-13, 0, 26);
-  const barnBody = new THREE.Mesh(new THREE.BoxGeometry(9, 6, 7), mat(0xa33327, 0.9)); barnBody.position.y = 3; barn.add(barnBody);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(6.4, 2.8, 4), mat(0x6e3b22, 0.9));
+  const barnBody = new THREE.Mesh(new THREE.BoxGeometry(9, 6, 7),
+    new THREE.MeshStandardMaterial({ map: barnTexture(), roughness: 0.9 })); barnBody.position.y = 3; barn.add(barnBody);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(6.4, 2.8, 4),
+    new THREE.MeshStandardMaterial({ map: woodTexture('#6e3b22', '#40220e', '#96603a'), roughness: 0.9 }));
   roof.rotation.y = Math.PI / 4; roof.position.y = 7.4; roof.scale.z = 0.78; barn.add(roof);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.8, 0.15), mat(0x7c271c, 0.9));
+  const door = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.8, 0.15),
+    new THREE.MeshStandardMaterial({ map: woodTexture('#7c271c', '#471209', '#a8543c'), roughness: 0.9 }));
   door.position.set(0, 1.9, 3.55); barn.add(door);
   const silo = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 9, 12), mat(0xb9bec6, 0.5, 0.6));
   silo.position.set(6, 4.5, -1); barn.add(silo);
@@ -68,7 +74,8 @@ export function buildWorld(scene, seed) {
   world.add(kitchen);
   // instanced fence posts along both shoulders
   const postGeo = new THREE.BoxGeometry(0.18, 1.1, 0.18);
-  const posts = new THREE.InstancedMesh(postGeo, mat(0x8a6238, 0.9), 260);
+  const posts = new THREE.InstancedMesh(postGeo,
+    new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.9 }), 260);
   const dummy = new THREE.Object3D(); let pi = 0;
   for (let i = 0; i < 130 && pi < 260; i++) {
     for (const s of [-1, 1]) {
