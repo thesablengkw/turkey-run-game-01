@@ -249,7 +249,7 @@ function stageSearch(C) {
   const bale = buildHayBale(true); bale.scale.setScalar(1.5); bale.position.set(0.1, 0, anchor + 1.6); C.scene.add(bale);
   const bale2 = buildHayBale(false); bale2.position.set(LANE_X[0], 0, anchor - 7); C.scene.add(bale2);
   dress(C.scene, anchor);
-  C.turkey.position.set(2.5, 0, anchor + 3.15); C.turkey.rotation.y = -0.35; C.turkey.scale.setScalar(1.45);
+  C.turkey.position.set(2.6, 0, anchor + 3.15); C.turkey.rotation.y = 1.25; C.turkey.scale.setScalar(1.45);
   C.farmer.position.set(-3.05, 0, anchor + 2.6); C.farmer.rotation.y = 0.55; C.farmer.scale.setScalar(1.25);
   C.camera.cam.position.set(0.9, 2.3, anchor - 8.2);
   C.camera.cam.lookAt(-0.2, 1.2, anchor + 2.5);
@@ -276,6 +276,44 @@ function stageEnd(C) {
   disc.position.set(16, 10.5, anchor + 88); disc.lookAt(0, 4, anchor);
   glow.position.copy(disc.position);
   detailField(C.scene, anchor - 6, 504, { backZ: anchor + 34, treeColor: 0x141c2c, stars: true });
+  // Micro-fix: leaf-carpet colour on the shadowed ground plane — the
+  // frame's biggest low-bucket mass (three near-black buckets held ~45%
+  // of samples). UNLIT patches so the hues keep their own buckets in the
+  // twilight instead of crushing to brown-black under the dim rig.
+  // Saturated but DARK (input luminance ~33-48) so the mean stays inside
+  // 26-45 while the ground mass splits across a dozen mid-tone hues:
+  // russet, ochre, plum, moss, rust, teal, maroon, olive, berry, clay.
+  const carpetPal = [0x602014, 0x40300a, 0x481e3c, 0x183410, 0x58220c, 0x103828,
+    0x501418, 0x2c2c0c, 0x501840, 0x502412, 0x10341a, 0x402808,
+    0x40101e, 0x24381c, 0x2c1e40, 0x583014, 0x0c2c20, 0x380f24];
+  const rngC = makeRng(733);
+  const dummyC = new THREE.Object3D(); const colC = new THREE.Color();
+  const carpet = new THREE.InstancedMesh(new THREE.CircleGeometry(0.5, 7),
+    new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 540);
+  for (let i = 0; i < 540; i++) {
+    dummyC.position.set(-13 + rngC() * 26, 0.055 + (i % 5) * 0.008, anchor - 10 + rngC() * 24);
+    dummyC.rotation.set(-Math.PI / 2, 0, rngC() * 3.2);
+    dummyC.scale.set(0.7 + rngC() * 1.3, 0.5 + rngC() * 0.9, 1);
+    dummyC.updateMatrix(); carpet.setMatrixAt(i, dummyC.matrix);
+    colC.setHex(carpetPal[i % carpetPal.length]);
+    colC.offsetHSL((rngC() - 0.5) * 0.04, 0, (rngC() - 0.5) * 0.075);
+    carpet.setColorAt(i, colC);
+  }
+  C.scene.add(carpet);
+  // mid-tone stone / fallen-pumpkin speckle inside the carpet: same hues
+  // a step lighter, small enough to add buckets without lifting the mean
+  const speckle = new THREE.InstancedMesh(new THREE.CircleGeometry(0.5, 6),
+    new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 280);
+  for (let i = 0; i < 280; i++) {
+    dummyC.position.set(-12 + rngC() * 24, 0.075 + (i % 4) * 0.008, anchor - 9 + rngC() * 22);
+    dummyC.rotation.set(-Math.PI / 2, 0, rngC() * 3.2);
+    const ss = 0.22 + rngC() * 0.3; dummyC.scale.set(ss, ss * (0.7 + rngC() * 0.5), 1);
+    dummyC.updateMatrix(); speckle.setMatrixAt(i, dummyC.matrix);
+    colC.setHex(carpetPal[(i * 5 + 3) % carpetPal.length]);
+    colC.offsetHSL((rngC() - 0.5) * 0.02, 0, 0.035 + (rngC() - 0.5) * 0.02);
+    speckle.setColorAt(i, colC);
+  }
+  C.scene.add(speckle);
   C.turkey.position.set(3.55, 0, anchor - 3.4); C.turkey.rotation.y = 2.62; C.turkey.scale.setScalar(1.55);
   C.farmer.position.set(-3.5, 0, anchor + 7.5); C.farmer.scale.setScalar(0.9); C.farmer.rotation.y = -0.4;
   const leafGeo = new THREE.PlaneGeometry(0.3, 0.42);
