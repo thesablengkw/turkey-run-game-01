@@ -240,23 +240,29 @@ function stageTitle(C) {
   return { sim: fakeSim({}), turkeyOpts: { y: 0, laneFloat: 1, duck: false }, farmerState: 'CHASE', farmerT: 2.4, mode: 'staged' };
 }
 function stageSearch(C) {
-  // Turkey genuinely BEHIND the big bale: body occluded by the bale, head
-  // + tail tips peeking around its screen-left edge. Jed clear of the bale
+  // Turkey crouched BEHIND the bale (far side from camera), centred on
+  // it, front-facing: body + legs occluded by the bale, HEAD (beak, red
+  // snood, eyes, green bandana) peeking over the bale's TOP edge against
+  // the tree line, TAIL FAN halo spreading wider than the bale so its
+  // cream tips show around both top corners. The turkey is lifted via
+  // turkeyOpts.y — the lift is invisible because the bale hides the
+  // legs/body; only the over-top peek reads. Bale scaled 1.15 (top at
+  // y≈2.19) so the head + snood clear it fully. Jed clear of the bale
   // at screen right, head turned, knife lowered, lantern raised high.
   const anchor = 320;
   setRig(C, 0);
   detailField(C.scene, anchor, 503, { backZ: anchor + 36, treeColor: 0x2c4a22, clouds: true });
-  const bale = buildHayBale(true); bale.scale.setScalar(1.5); bale.position.set(0.1, 0, anchor + 1.6); C.scene.add(bale);
+  const bale = buildHayBale(true); bale.scale.setScalar(1.15); bale.position.set(1.5, 0, anchor + 0.8); C.scene.add(bale);
   const bale2 = buildHayBale(false); bale2.position.set(LANE_X[0], 0, anchor - 7); C.scene.add(bale2);
   dress(C.scene, anchor);
-  C.turkey.position.set(2.6, 0, anchor + 3.15); C.turkey.rotation.y = 1.25; C.turkey.scale.setScalar(1.45);
-  C.farmer.position.set(-3.05, 0, anchor + 2.6); C.farmer.rotation.y = 0.55; C.farmer.scale.setScalar(1.25);
-  C.camera.cam.position.set(0.9, 2.3, anchor - 8.2);
-  C.camera.cam.lookAt(-0.2, 1.2, anchor + 2.5);
+  C.turkey.position.set(1.5, 0, anchor + 2.9); C.turkey.rotation.y = Math.PI - 0.38; C.turkey.scale.setScalar(1.8);
+  C.farmer.position.set(-2.2, 0, anchor + 2.2); C.farmer.rotation.y = 0.55; C.farmer.scale.setScalar(1.25);
+  C.camera.cam.position.set(1.1, 2.25, anchor - 6.8);
+  C.camera.cam.lookAt(0.1, 1.25, anchor + 2.2);
   C.camera.cam.fov = 47; C.camera.cam.updateProjectionMatrix();
   const sim = fakeSim({ score: 4310, distance: anchor + 60, farmerGap: 11.5, farmerState: 'SEARCH', corn: 9, combo: 1.3, speed: 15 });
   C.hud.showPopup('HIDDEN!', 'good');
-  return { sim, turkeyOpts: { y: 0, laneFloat: 1.15, duck: true }, farmerState: 'SEARCH', farmerT: 0.92, mode: 'staged' };
+  return { sim, turkeyOpts: { y: 1.02, laneFloat: 1, duck: false }, farmerState: 'SEARCH', farmerT: 0.92, mode: 'staged' };
 }
 function stageEnd(C) {
   // Deep twilight at the Freedom Gate (the S2 end recipe): dark blue-
@@ -316,13 +322,37 @@ function stageEnd(C) {
   C.scene.add(speckle);
   C.turkey.position.set(3.55, 0, anchor - 3.4); C.turkey.rotation.y = 2.62; C.turkey.scale.setScalar(1.55);
   C.farmer.position.set(-3.5, 0, anchor + 7.5); C.farmer.scale.setScalar(0.9); C.farmer.rotation.y = -0.4;
+  // FREEDOM GATE sign CLEAR-ZONE: the gate banner spans gate-local
+  // x[-3.2,3.2], y[3.28,4.33] at world z = anchor+0.22. Any confetti
+  // between the end camera (2.4, 3.3, anchor-11.5) and the banner whose
+  // position falls inside the camera->banner corridor (the banner rect
+  // projected along view rays, widened by 0.35 world units for particle
+  // size) would project onto the lettering — reject and resample those
+  // positions. Confetti BEHIND the banner plane is occluded by the
+  // banner itself and stays, so the frame keeps its colour everywhere
+  // except the sign zone.
+  const signCam = { x: 2.4, y: 3.3, z: anchor - 11.5 };
+  const signZ = anchor + 0.22;
+  function inSignCorridor(x, y, z) {
+    if (z >= signZ) return false;
+    const s = (z - signCam.z) / (signZ - signCam.z);
+    const cx = signCam.x + (0 - signCam.x) * s;
+    const cy = signCam.y + (3.8 - signCam.y) * s;
+    return Math.abs(x - cx) < 3.2 * s + 0.5 && Math.abs(y - cy) < 0.53 * s + 0.5;
+  }
   const leafGeo = new THREE.PlaneGeometry(0.3, 0.42);
   const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 340);
   const dummy = new THREE.Object3D(); const col = new THREE.Color();
   const palette = [0xe07b2a, 0xc8352b, 0xffd94d, 0x7dc95e, 0xe8a13a, 0x6ec3ff, 0xff8ac2];
   const rngL = makeRng(905);
   for (let i = 0; i < 340; i++) {
-    dummy.position.set(-7 + rngL() * 14, 0.35 + rngL() * 4.6, anchor - 5 + rngL() * 13);
+    let lx = 0, ly = 0, lz = 0;
+    for (let t = 0; t < 16; t++) {
+      lx = -7 + rngL() * 14; ly = 0.35 + rngL() * 4.6; lz = anchor - 5 + rngL() * 13;
+      if (!inSignCorridor(lx, ly, lz)) break;
+    }
+    if (inSignCorridor(lx, ly, lz)) lx = i % 2 ? 6.6 : -6.6; // park at frame edge
+    dummy.position.set(lx, ly, lz);
     dummy.rotation.set(rngL() * 3, rngL() * 3, rngL() * 3); dummy.updateMatrix();
     leaves.setMatrixAt(i, dummy.matrix);
     leaves.setColorAt(i, col.setHex(palette[i % palette.length]));
@@ -333,7 +363,13 @@ function stageEnd(C) {
     new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), 110);
   const rngF = makeRng(417);
   for (let i = 0; i < 110; i++) {
-    dummy.position.set(-8 + rngF() * 16, 0.5 + rngF() * 5.2, anchor - 6 + rngF() * 16);
+    let fx = 0, fy = 0, fz = 0;
+    for (let t = 0; t < 16; t++) {
+      fx = -8 + rngF() * 16; fy = 0.5 + rngF() * 5.2; fz = anchor - 6 + rngF() * 16;
+      if (!inSignCorridor(fx, fy, fz)) break;
+    }
+    if (inSignCorridor(fx, fy, fz)) fx = i % 2 ? 7.6 : -7.6; // park at frame edge
+    dummy.position.set(fx, fy, fz);
     dummy.rotation.set(rngF() * 3, rngF() * 3, 0); dummy.scale.setScalar(0.7 + rngF());
     dummy.updateMatrix(); flies.setMatrixAt(i, dummy.matrix);
     flies.setColorAt(i, col.setHex(palette[i % palette.length]));
